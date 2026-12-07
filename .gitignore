@@ -1,0 +1,8 @@
+*.exe
+
+git init
+git add .
+git commit -m "AWALAN UAS NEH BOSS"
+git branch -M main
+git remote add origin https://github.com/Rifky221/UAS-DASPRO.git
+git push -u origin main
