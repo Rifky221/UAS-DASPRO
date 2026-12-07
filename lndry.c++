@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-
+//kontol input/output, string
 #define MAX_MEMBER 100
 #define MAX_TRX 500
 #define FILE_MEMBER "member.csv"
