@@ -438,7 +438,7 @@ Taruh tiga file ini di **satu folder yang sama**:
 Lalu di terminal:
 
 ```
-gcc -std=c11 -Wall -Wextra -pedantic laundry_sederhana.c -o laundry
+gcc -std=c11 -Wall -Wextra -pedantic lndry.c -o laundry
 ./laundry
 ```
 

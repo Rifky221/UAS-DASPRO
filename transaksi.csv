@@ -1,7 +1,11 @@
 IDTrx,IDPlg,NamaPlg,Layanan,Berat,Total,Status
 T001,P000,Rifky,Cuci Setrika,3.0,21000,2
 T002,P001,Jajang,Cuci Setrika,3.0,18900,0
-T003,P003,Jajang,Express,4.0,36000,1
+T003,P003,Jajang,Express,4.0,36000,2
 T004,P000,Efni,Express,5.0,50000,0
 T005,P000,nuriyah,Cuci Setrika,4.0,28000,0
 T006,P002,k,Express,3.0,27000,0
+T007,P000,Nabila,Cuci Setrika,5.0,35000,0
+T008,P0011,Paturbo,Setrika Saja,6.0,21600,0
+T009,P009,Efni,Express,1.0,9000,0
+T010,P008,Syafira,Setrika Saja,5.0,18000,0
