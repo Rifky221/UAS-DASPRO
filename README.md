@@ -1,4 +1,4 @@
-# 🧺 Penjelasan Program Laundry (Bahasa Bayi)
+# 🧺 Penjelasan Program Laundry 
 
 File kode: `laundry_sederhana.c`
 File data: `member.csv` dan `transaksi.csv`
