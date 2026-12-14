@@ -1,20 +1,23 @@
+/*
+ SISTEM MANAJEMEN & KASIR LAUNDRY
+ File data: member.csv dan transaksi.csv (relasi lewat idPlg, P000 = non-member)
+ */
 #include <stdio.h>
 #include <string.h>
 
 #define MAX_MEMBER 100
 #define MAX_TRX 500
 
-const float DISKON_MEMBER = 0.10;
+const float DISKON_MEMBER = 0.10f;
 const char ID_NONMEMBER[] = "P000";
 const char FILE_MEMBER[] = "member.csv";
 const char FILE_TRX[] = "transaksi.csv";
 
-// Daftar layanan, harga, dan status
+// Daftar layanan, harga per kg, dan status cucian
 const char *NAMA_LAYANAN[4] = {"Cuci Kering", "Cuci Setrika", "Setrika Saja", "Express"};
 const int HARGA_LAYANAN[4] = {5000, 7000, 4000, 10000};
 const char *NAMA_STATUS[3] = {"Diproses", "Selesai", "Diambil"};
 
-// Formulir data (Struct)
 typedef struct {
     char idPlg[12];
     char nama[40];
@@ -28,10 +31,10 @@ typedef struct {
     char layanan[20];
     float berat;
     int total;
-    int status;
+    int status; // 0 = Diproses, 1 = Selesai, 2 = Diambil
 } Transaksi;
 
-/* Meminta angka sampai benar: harus angka, dalam rentang min-max, dan bulat jika bulat = 1 */
+// Validasi input angka dalam rentang min-max (bulat = 1 jika harus bilangan bulat)
 double inputAngka(const char *label, double min, double max, int bulat)
 {
     double nilai;
@@ -58,7 +61,7 @@ double inputAngka(const char *label, double min, double max, int bulat)
     }
 }
 
-/* Meminta teks sampai benar (tidak kosong, tanpa koma, muat di ukuran). hurufBesar = 1 -> jadi kapital */
+// Validasi input teks (tidak kosong, tanpa koma, muat di ukuran)
 void inputTeks(const char *label, char *tujuan, int ukuran, int hurufBesar)
 {
     char teksSementara[100], *enter;
@@ -97,7 +100,7 @@ void inputTeks(const char *label, char *tujuan, int ukuran, int hurufBesar)
                 tujuan[i] = (char)(tujuan[i] - 32);
 }
 
-/* Mengembalikan 1 jika member, 0 jika non-member (ID = P000) */
+// Cek apakah ID pelanggan adalah member (1 = member, 0 = P000/non-member)
 int adalahMember(const char *idPlg)
 {
     if (idPlg == NULL || strcmp(idPlg, ID_NONMEMBER) == 0)
@@ -105,7 +108,7 @@ int adalahMember(const char *idPlg)
     return 1;
 }
 
-/* Total bayar = berat x harga per kg. Member mendapat diskon */
+// Hitung total biaya cucian dan potong diskon 10% jika member
 int hitungTotal(float berat, int hargaPerKg, const char *idPlg)
 {
     float total = berat * (float)hargaPerKg;
@@ -114,7 +117,7 @@ int hitungTotal(float berat, int hargaPerKg, const char *idPlg)
     return (int)(total + 0.5f);
 }
 
-/* Rekap: jumlah total transaksi untuk status tertentu (status -1 = semua status) */
+// Jumlahkan total transaksi berdasarkan status (-1 = semua status)
 long totalPendapatan(const Transaksi data[], int n, int status)
 {
     long jumlah = 0;
@@ -127,7 +130,7 @@ long totalPendapatan(const Transaksi data[], int n, int status)
     return jumlah;
 }
 
-/* jenis 1 = baca member, jenis 2 = baca transaksi. Return jumlah data terbaca, atau -1 jika file tidak bisa dibuka */
+// Baca data dari file CSV (jenis 1 = member, jenis 2 = transaksi)
 int bacaData(const char *namaFile, int jenis, Member mem[], int nMem, Transaksi trx[])
 {
     FILE *fp;
@@ -226,7 +229,7 @@ int bacaData(const char *namaFile, int jenis, Member mem[], int nMem, Transaksi 
     return n;
 }
 
-/* jenis 1 = simpan member, jenis 2 = simpan transaksi. Return jumlah data tersimpan, atau -1 jika gagal */
+// Simpan isi array ke file CSV (jenis 1 = member, jenis 2 = transaksi)
 int simpanData(const char *namaFile, int jenis, const Member mem[], int nMem, const Transaksi trx[], int nTrx)
 {
     FILE *fp;
@@ -252,7 +255,7 @@ int simpanData(const char *namaFile, int jenis, const Member mem[], int nMem, co
     return nTrx;
 }
 
-/* jenis 1 = tampilkan member, jenis 2 = tampilkan transaksi. Data hanya dibaca, maka memakai const */
+// Tampilkan tabel data member (jenis 1) atau transaksi (jenis 2)
 void tampilData(const Member mem[], int nMem, const Transaksi trx[], int nTrx, int jenis)
 {
     int i;
@@ -287,7 +290,7 @@ void tampilData(const Member mem[], int nMem, const Transaksi trx[], int nTrx, i
     }
 }
 
-/* jenis 1 = tambah member, jenis 2 = tambah transaksi. ID otomatis (nomor terbesar + 1), langsung disimpan ke file */
+// Tambah data member atau transaksi baru dengan ID otomatis lalu simpan ke CSV
 void tambahData(Member mem[], int *nMem, Transaksi trx[], int *nTrx, int jenis)
 {
     Member m;
@@ -394,7 +397,7 @@ void tambahData(Member mem[], int *nMem, Transaksi trx[], int *nTrx, int jenis)
     }
 }
 
-/* Sequential Search berdasarkan ID transaksi */
+// Sequential Search berdasarkan ID transaksi
 int cariSequential(const Transaksi data[], int n, const char *kunci, int *jumlahBanding)
 {
     int i;
@@ -410,7 +413,7 @@ int cariSequential(const Transaksi data[], int n, const char *kunci, int *jumlah
     return -1;
 }
 
-/* Binary Search berdasarkan ID transaksi. SYARAT: data sudah terurut menaik menurut ID */
+// Binary Search berdasarkan ID transaksi (data wajib terurut menaik dulu)
 int cariBinary(const Transaksi data[], int n, const char *kunci, int *jumlahBanding)
 {
     int kiri = 0, kanan = n - 1, tengah, hasil;
@@ -432,6 +435,7 @@ int cariBinary(const Transaksi data[], int n, const char *kunci, int *jumlahBand
     return -1;
 }
 
+// Menukar isi dua data transaksi
 void tukar(Transaksi *a, Transaksi *b)
 {
     Transaksi temp;
@@ -442,7 +446,7 @@ void tukar(Transaksi *a, Transaksi *b)
     *b = temp;
 }
 
-/* kriteria 1 = ID transaksi (teks), 2 = total harga (angka). menaik 1 = naik, 0 = turun */
+// Bubble Sort transaksi (kriteria: 1 = ID, 2 = Total Harga; menaik: 1 = naik, 0 = turun)
 void urutkan(Transaksi data[], int n, int kriteria, int menaik)
 {
     int i, j, selisih;
@@ -460,7 +464,7 @@ void urutkan(Transaksi data[], int n, int kriteria, int menaik)
         }
 }
 
-/* Menu cari: ID transaksi (Sequential/Binary), ID pelanggan, nama pelanggan, atau member */
+// Menu pencarian transaksi dan member
 void cariData(const Member mem[], int nMem, Transaksi trx[], int nTrx)
 {
     Transaksi hasilT[MAX_TRX];
@@ -559,11 +563,12 @@ void cariData(const Member mem[], int nMem, Transaksi trx[], int nTrx)
     }
 }
 
+// Fitur khusus: ubah status cucian, rekap transaksi, dan rekap belanja member
 void fiturKhusus(const Member mem[], int nMem, Transaksi trx[], int nTrx)
 {
     char id[12];
     int pilih, i, j, jml, baru, banding, posisi, posisiTertinggi = -1, jmlStatus[3] = {0, 0, 0};
-    long belanja, belanjaposisiTertinggi = -1, belanjaNon = 0;
+    long belanja, belanjaTertinggi = -1, belanjaNon = 0;
     if (mem == NULL || trx == NULL)
         return;
     printf(" 1. Ubah status laundry\n 2. Rekap transaksi\n 3. Rekap member\n");
@@ -631,9 +636,9 @@ void fiturKhusus(const Member mem[], int nMem, Transaksi trx[], int nTrx)
                     belanja = belanja + trx[j].total;
                 }
             printf("%-6s %-25.25s %9d %13ld\n", mem[i].idPlg, mem[i].nama, jml, belanja);
-            if (belanja > belanjaposisiTertinggi)
+            if (belanja > belanjaTertinggi)
             {
-                belanjaposisiTertinggi = belanja;
+                belanjaTertinggi = belanja;
                 posisiTertinggi = i;
             }
         }
@@ -645,16 +650,18 @@ void fiturKhusus(const Member mem[], int nMem, Transaksi trx[], int nTrx)
                 belanjaNon = belanjaNon + trx[j].total;
             }
         if (posisiTertinggi != -1)
-            printf("Member belanja tertinggi: %s (Rp%ld)\n", mem[posisiTertinggi].nama, belanjaposisiTertinggi);
+            printf("Member belanja tertinggi: %s (Rp%ld)\n", mem[posisiTertinggi].nama, belanjaTertinggi);
         printf("Non-member              : %d transaksi, total Rp%ld\n", jml, belanjaNon);
     }
 }
 
-int main()
+int main(void)
 {
     Member mem[MAX_MEMBER];
     Transaksi trx[MAX_TRX];
     int nMem = 0, nTrx = 0, i, c, ada, pilihan, jenis, kriteria, arah, menaik;
+
+    // Muat data member & pastikan P000 tersedia
     nMem = bacaData(FILE_MEMBER, 1, mem, 0, trx);
     if (nMem < 0)
     {
@@ -674,6 +681,8 @@ int main()
         strcpy(mem[nMem].hp, "-");
         nMem++;
     }
+
+    // Muat data transaksi
     nTrx = bacaData(FILE_TRX, 2, mem, nMem, trx);
     if (nTrx < 0)
     {
@@ -683,6 +692,8 @@ int main()
         nTrx = 0;
     }
     printf("[i] Data dimuat: %d member, %d transaksi.\n", nMem, nTrx);
+
+    // Loop menu utama
     do
     {
         printf("\n==========================================\n      SISTEM MANAJEMEN & KASIR LAUNDRY\n==========================================\n Member: %d | Transaksi: %d\n", nMem, nTrx);
